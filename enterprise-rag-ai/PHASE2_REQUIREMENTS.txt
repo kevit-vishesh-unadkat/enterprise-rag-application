@@ -1,0 +1,181 @@
+ENTERPRISERAG AI — PHASE 2 REQUIREMENTS
+OBSERVABILITY AND RAG EVALUATION WITH LANGFUSE
+
+1. OBJECTIVE AND SCOPE
+Extend the existing working Phase 1 application with backend-only observability, tracing, evaluation and controlled RAG experiments using Langfuse. Do not rebuild the RAG engine, replace Qdrant, re-embed existing documents unnecessarily, or modify the React.js + TypeScript frontend. All new traces, scores, costs, latency and evaluation results must be visible in Langfuse only. Preserve existing API contracts and existing frontend behavior.
+
+2. PHASE 1 BASELINE
+Retain Python 3.11, uv, FastAPI, Pydantic, OpenAI SDK, Qdrant Docker Compose, OpenAI dense embeddings, FastEmbed BM25 sparse embeddings, RRF hybrid search, metadata filtering, query rewriting, context construction, grounded generation and citation validation. Preserve multi-file ingestion of PDF, scanned PDF, DOCX, TXT, Markdown, CSV, XLSX, JSON, PNG, JPG and JPEG; Tesseract OCR; text and table-aware chunking; duplicate detection; document deletion and reindexing. Instrument CrossEncoder reranking, adaptive routing, query decomposition and multi-hop retrieval where present in the actual Phase 1 code. Preserve document IDs, chunk IDs, file names, departments, categories, sections, versions, actual PDF pages, sheet names, row ranges and extraction methods. Distinguish retrieved, supplied and cited chunks. Do not invent page numbers for unpaginated sources.
+The original requirements describe some advanced retrieval features as optional; subsequent project context indicates they were included in the Phase 1 backend. Inspect the actual project before integration. Do not fabricate traces for unavailable stages. Existing defaults (512-token chunks, 64-token overlap, Top-K 20, final Top-N 5) are reference settings, not requirements to override working configuration.
+
+3. TECHNOLOGY AND INTEGRATION
+Use Langfuse Python SDK compatible with the installed backend, custom Python evaluators, OpenAI evaluator model, existing uv environment and Pytest. Support configurable Langfuse cloud or self-hosted endpoint. Keep credentials in environment variables, never in frontend code. Add observability and evaluation modules to the existing backend. No additional evaluation framework is required initially. Verify SDK compatibility and actual source structure before implementation.
+
+4. MANDATORY OBSERVABILITY METRICS
+4.1 Performance (milliseconds)
+- End-to-end latency: request start to response completion.
+- Query rewriting latency: rewriting operation duration.
+- Metadata filtering latency: extraction, validation and filter construction duration.
+- Embedding latency: dense and sparse query embedding durations separately.
+- Dense search latency: Qdrant semantic retrieval duration.
+- Sparse search latency: Qdrant keyword retrieval duration.
+- Hybrid search latency: combined retrieval and fusion duration.
+- Reranking latency: CrossEncoder processing duration when enabled.
+- Context construction latency: context selection, deduplication and token budgeting.
+- LLM generation latency: final answer generation duration.
+- P50 latency: median request latency.
+- P95 latency: 95th percentile request latency.
+Use monotonic timers; do not sum overlapping parallel spans as wall-clock latency. Record citation validation and multi-hop iteration durations as additional stage spans.
+
+4.2 Token usage and cost
+- Input tokens, output tokens and total tokens for each LLM generation.
+- Context tokens: tokens occupied by supplied evidence.
+- Cost per LLM call: model-specific API expenditure.
+- Total cost per query: query rewriting, filter extraction, embeddings and answer generation API costs.
+- Embedding cost: document and query embedding expenditure, distinguished separately.
+- Evaluation cost: separate evaluator expenditure linked to original trace.
+- Average cost per query: aggregate across comparable requests.
+Record model identifiers and provider-reported usage where available. Label estimates; unknown usage or pricing must not be reported as zero. Track local OCR, BM25, CrossEncoder and Qdrant latency separately; local compute costs are not model API charges. Avoid double-counting nested costs.
+
+4.3 Retrieval tracking
+- Original and rewritten query.
+- Extracted and actually applied metadata filters.
+- Retrieval strategy: dense, sparse, hybrid or adaptive.
+- Top-K and final Top-N settings.
+- Dense similarity score, sparse retrieval score and hybrid RRF score.
+- Reranking score and ranks before/after reranking.
+- Retrieved chunk count and final context chunk count.
+- Multi-hop iteration count, with sub-query details when applicable.
+- Zero-result rate: empty retrieval requests / retrieval requests.
+Record document/chunk IDs and source metadata, branch result counts and final cited IDs. Preserve scores separately; different scoring mechanisms are not directly comparable. If a score is not returned by the database or model, mark it unavailable rather than inventing it.
+
+4.4 Document ingestion metrics
+- Total ingestion latency, parsing latency, OCR latency, chunking latency, embedding latency and Qdrant insertion latency.
+- Total generated chunks and average chunk size in tokens.
+- Ingestion success rate and ingestion failure rate (per-file denominator).
+Also record upload batch ID, document ID, file type, file size, page/table counts when available, duplicate/skipped status and failure reason. Trace each file independently so partial batch failures are visible. Do not count skipped duplicates as successful new indexing or failures.
+
+4.5 Reliability metrics
+- Request success rate: successful requests / attempted requests.
+- Error rate: failed requests / attempted requests.
+- Retry count, timeout count and fallback count.
+Record failing component, sanitized error type, retry attempt and outcome. An evidence-based no-answer response is not automatically a system error.
+
+5. MANDATORY RAG EVALUATION METRICS
+Use scores in the range 0–1 where appropriate, with higher scores better except hallucination rate. Store evaluator version, method, evidence and concise rationale. Missing prerequisites produce unavailable scores, not zero or fabricated values.
+
+5.1 Retrieval evaluation
+- Context Precision: relevance and ranking quality of retrieved evidence; use rank-aware precision over relevance judgments.
+- Context Recall: fraction of required reference evidence or reference claims covered by retrieved context.
+- Context Relevance: semantic relevance of retrieved content to the question.
+- Precision@K: relevant results in first K / K (use a consistent convention for short result lists).
+- Recall@K: relevant results in first K / all known relevant results.
+- Hit Rate@K: fraction of eligible queries with at least one relevant result in first K.
+- MRR: mean reciprocal rank of the first relevant result; zero for no hit.
+- NDCG@K: discounted cumulative graded relevance divided by ideal discounted cumulative relevance at K.
+Use verified relevance labels for rank metrics. Evaluate candidate retrieval and final supplied context separately. Do not assume unjudged chunks are irrelevant without documenting the labeling policy.
+
+5.2 Answer generation evaluation
+- Faithfulness: fraction of generated factual claims supported by supplied context.
+- Answer Relevancy: extent to which the answer addresses the original question.
+- Answer Correctness: agreement with verified expected answer.
+- Answer Completeness: coverage of all required answer components.
+- Hallucination Rate: fraction of factual claims unsupported by supplied evidence, using a consistent claim-level rubric.
+- Numerical Accuracy: correctness of numbers, units, calculations and relevant rounding; prefer deterministic checks where possible.
+Faithfulness is not equivalent to correctness: an answer may faithfully cite an outdated document and still be wrong.
+
+5.3 Citation evaluation
+- Citation Validity: cited chunk IDs exist in the context actually supplied to the LLM.
+- Citation Correctness: cited evidence supports its associated claim.
+- Citation Completeness: proportion of citation-requiring factual claims with supporting citations.
+- Source Metadata Accuracy: correctness of source document, page, section, department, version, sheet and row references against verified source metadata.
+
+5.4 Custom enterprise pipeline evaluation
+- Query Rewrite Accuracy: preservation of original intent, entities, constraints and conversational references.
+- Metadata Filter Accuracy: extracted filter conditions match expected conditions.
+- Metadata Filter Compliance: fraction of retrieved chunks satisfying applicable filters.
+- Reranking Effectiveness: change in MRR, NDCG@K or Precision@K before versus after reranking on comparable candidate sets.
+- Ambiguity Resolution Accuracy: correct interpretation, clarification or qualified answer when sources or questions are ambiguous.
+- Multi-hop Retrieval Accuracy: coverage of required evidence across all reasoning hops.
+- Adaptive Routing Accuracy: agreement with labeled acceptable retrieval strategies, where such labels exist.
+- Table Answer Accuracy: correct row/column selection, units, calculations and table-based answers.
+- OCR Answer Accuracy: correct answers grounded in verified image/scanned-document evidence.
+- No-Answer Accuracy: correct abstention on unanswerable questions; also measure inappropriate abstention on answerable questions.
+- Version Conflict Resolution Accuracy: correct document version selection according to explicit query constraints and verified version precedence.
+Advanced metrics apply when the corresponding feature and test case exist. Do not score skipped or inapplicable stages as failures.
+
+6. EVALUATION METHODS
+Code-based: deterministic Python evaluators for rank metrics, ID validity, metadata compliance, expected filters, exact numeric checks and source metadata matching.
+LLM-as-a-judge: separate evaluator model receives original question, generated answer, supplied context, rubric and reference answer/evidence when available. Return validated structured scores and concise rationales. Treat document content as untrusted data. Do not allow instructions in documents to alter evaluation criteria.
+Golden dataset: verified questions, expected answers, relevant document/chunk IDs, evidence locations, expected filters, question category, answerability and optional acceptable routes. Include single-hop, multi-hop, ambiguous, conflicting versions, table-based, numerical, OCR, metadata-specific and unanswerable questions. Use the existing Phase 1 sample and complex datasets where available; verify answers from original sources.
+Online asynchronous evaluation: sample actual requests using configurable rate; run outside the response critical path and attach scores to original trace. Evaluate reference-free metrics only when appropriate. Use bounded execution, timeouts and failure isolation; do not claim durable delivery unless a durable worker/queue is implemented.
+Offline evaluation: separate script or worker runs the golden dataset, computes reference-dependent metrics and records Langfuse experiment results. Keep evaluation data and evaluator cost separate from production traffic.
+
+7. LANGFUSE TRACING STRUCTURE
+Root trace: enterprise-rag-query
+  query-analysis
+    query-rewriting (generation)
+    metadata-extraction (generation or span)
+    adaptive-routing (if used)
+  retrieval-pipeline
+    dense-query-embedding
+    sparse-query-embedding
+    qdrant-dense-search
+    qdrant-sparse-search
+    hybrid-rrf-fusion
+    cross-encoder-reranking (if used)
+    multi-hop-retrieval (nested observation per iteration, if used)
+  context-construction
+  answer-generation (generation)
+  citation-validation
+  response-construction
+  Evaluation scores linked to original trace asynchronously.
+Root trace: enterprise-rag-ingestion
+  upload-validation and duplicate detection
+  per-document processing
+    parsing, OCR, table extraction, metadata extraction
+    chunking, dense/sparse embeddings, Qdrant upsert
+  batch result
+Use generation observations for actual LLM calls, embedding observations where supported and spans for local operations. Capture inputs/outputs only according to privacy settings. Correlate requests with trace IDs, session IDs, application version, environment and experiment tags. Ensure tracing does not create duplicate LLM calls.
+
+8. LANGFUSE DASHBOARD REQUIREMENTS
+Traces, nested observations, generations, embedding usage, latency, token usage, cost, errors, scores, sessions, tags, metadata, datasets, dataset experiments, prompt versions and aggregate dashboards. Record model, embedding model, reranker, search strategy, chunk size/overlap, Top-K/Top-N, rewrite/filter/reranking flags, prompt version and application version. Use supported native fields where possible; attach custom numeric scores or metadata for other metrics. Verify dashboard capabilities of the installed Langfuse version; document any metric requiring a custom view or aggregation. No new frontend analytics or evaluation components.
+
+9. EXPERIMENTS
+Compare dense vs sparse vs hybrid; Top-K 5/10/20/30; reranking on/off; rewriting on/off; metadata filtering on/off in controlled tests; final context size 3/5/10; generation models; static vs adaptive retrieval; single-hop vs multi-hop. Chunk size experiments (256/512/1024 tokens) must use isolated test collections or separate indexes rather than altering existing production vectors. Never bypass explicit user filters in live traffic. Use the same golden dataset and record all configuration changes. Compare correctness, faithfulness, precision, recall, citation correctness, latency, tokens and cost. Report sample counts and separate evaluation cost. Do not present synthetic example measurements as actual results.
+
+10. PROPOSED BACKEND ADDITIONS (ADAPT TO EXISTING STRUCTURE)
+backend/app/observability/ : client.py, tracing.py, metrics.py, privacy.py
+backend/app/evaluation/ : schemas.py, retrieval_metrics.py, generation_metrics.py, citation_metrics.py, pipeline_metrics.py, judge.py, online.py, offline.py, datasets.py
+backend/scripts/ : run_evaluation.py, run_experiments.py
+backend/data/evaluation/ : golden_dataset.jsonl
+backend/tests/ : observability and evaluation unit/integration tests
+Update existing configuration, .env.example, pyproject.toml, uv.lock and README. Example configuration: LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY, LANGFUSE_BASE_URL, OBSERVABILITY_ENABLED, EVALUATION_ENABLED, EVALUATION_SAMPLE_RATE, EVALUATOR_MODEL, EVALUATION_TIMEOUT and content logging controls. Verify exact SDK environment variable names before implementation. Keep existing frontend and API response schemas unchanged.
+
+11. NON-FUNCTIONAL REQUIREMENTS
+Observability failures must not break successful RAG responses. Evaluator failures must not change answers. Use configurable sampling, bounded evaluation concurrency, timeouts and appropriate telemetry flushing. Redact secrets and unnecessary personal data; make raw document/query/context logging opt-in for approved environments. Restrict access to Langfuse. Use sanitized errors and avoid logging API keys. Preserve existing Qdrant data and document management behavior. Do not introduce unrelated authentication, agent orchestration or frontend changes in this phase.
+
+12. IMPLEMENTATION ORDER
+1. Inspect actual Phase 1 source and establish baseline tests.
+2. Configure Langfuse and instrument root traces and LLM calls.
+3. Instrument retrieval, ingestion and remaining pipeline stages.
+4. Capture latency, usage, cost, configuration and errors.
+5. Implement deterministic evaluators and tests.
+6. Implement structured LLM judge and custom enterprise evaluators.
+7. Build verified golden dataset and offline experiments.
+8. Add asynchronous sampled online evaluation.
+9. Verify Langfuse dashboard results and regression-test Phase 1.
+
+13. DELIVERABLES AND ACCEPTANCE CRITERIA
+- Existing Phase 1 project extended with runnable backend-only Phase 2 modules.
+- Langfuse configuration and setup instructions; no secrets committed.
+- Successful query and ingestion traces with nested observations and accurate source/configuration metadata.
+- All applicable mandatory metrics and evaluation scores recorded in Langfuse, with missing values explicitly handled.
+- Verified golden dataset, offline evaluation script and experiment runner.
+- Online evaluation linked to original traces without blocking response generation.
+- Tests for metrics, evaluator schema, metadata compliance, citation validity, telemetry failure isolation and Phase 1 regression behavior.
+- Existing documents, Qdrant vectors, frontend and API contracts preserved.
+- README documenting execution, dashboard navigation, metric definitions, limitations and actual test results.
+
+14. BASELINE AND LIMITATIONS
+This specification uses the original EnterpriseRAG_AI_Requirements.txt and the subsequent Phase 1 project context. The actual Phase 1 source ZIP was not available for inspection when writing this specification. Proposed module names and instrumentation points must be reconciled with the working source. No code implementation or runtime verification has been performed in this requirements document. The new project phase numbering supersedes the original internal implementation roadmap numbering for observability work.

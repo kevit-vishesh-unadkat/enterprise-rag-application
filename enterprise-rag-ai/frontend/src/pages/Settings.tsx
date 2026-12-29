@@ -1,0 +1,10 @@
+import {useEffect,useState} from 'react';
+import {api,json} from '../services/api';
+import type {Config} from '../types';
+import {useAsync} from '../hooks/useAsync';
+export default function Settings(){
+ const [config,setConfig]=useState<Config|null>(null);const [saved,setSaved]=useState(false);const {busy,error,run}=useAsync();
+ useEffect(()=>{void run(async()=>setConfig(await api<Config>('/config')))},[]);
+ function update<K extends keyof Config>(k:K,v:Config[K]){setConfig(c=>c?{...c,[k]:v}:c);setSaved(false)}
+ return <section><header className="pagehead"><div><h1>Retrieval settings</h1><p>Configure search and compare retrieval strategies.</p></div></header>{error&&<p className="error">{error}</p>}{config&&<form className="panel settings" onSubmit={e=>{e.preventDefault();void run(async()=>{setConfig(await api<Config>('/config',json(config,'PATCH')));setSaved(true)})}}><label>Search mode<select value={config.mode} onChange={e=>update('mode',e.target.value as Config['mode'])}><option value="hybrid">Hybrid (RRF)</option><option value="dense">Dense semantic</option><option value="sparse">Sparse BM25</option></select></label><div className="fields"><label>Retrieval Top-K<input type="number" min={1} max={100} required value={config.top_k} onChange={e=>update('top_k',Number(e.target.value))}/></label><label>Final context chunks<input type="number" min={1} max={Math.min(30,config.top_k)} required value={config.final_top_n} onChange={e=>update('final_top_n',Number(e.target.value))}/></label></div>{([['rewrite','Query rewriting'],['metadata_filtering','Automatic metadata extraction'],['rerank','CrossEncoder reranking (optional install)']] as const).map(([k,label])=><label key={k} className="check"><input type="checkbox" checked={config[k]} onChange={e=>update(k,e.target.checked)}/>{label}</label>)}<p>Explicit and manually selected filters always apply. Enable reranking only after installing the optional dependency.</p><button disabled={busy}>Save settings</button>{saved&&<p role="status">Settings saved.</p>}</form>}</section>
+}

@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+dist/
+backend/data/uploads/*
+!backend/data/uploads/.gitkeep
+backend/data/catalog.sqlite3*
+backend/data/config.json
+backend/evaluation/results*.json
+backend/data/structured.duckdb*

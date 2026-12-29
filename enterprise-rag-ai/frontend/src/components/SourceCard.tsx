@@ -1,0 +1,5 @@
+import type {Chunk} from '../types';
+export function SourceCard({chunk:c}:{chunk:Chunk}){
+ const meta=[['PDF page',c.page_number],['Section',c.section],['Department',c.department],['Version',c.version],['Category',c.category],['Sheet',c.sheet_name],['Row',c.row_number===undefined?undefined:c.row_end&&c.row_end!==c.row_number?`${c.row_number}–${c.row_end}`:c.row_number],['Extraction',c.extraction_method],['Retrieval rank',c.retrieval_rank],['Retrieval score',c.retrieval_score?.toFixed(5)],['Dense rank',c.dense_rank],['Dense score',c.dense_score?.toFixed(5)],['Sparse rank',c.sparse_rank],['Sparse score',c.sparse_score?.toFixed(5)],['Rerank rank',c.rerank_rank],['Rerank score',c.rerank_score?.toFixed(5)]];
+ return <details className="source"><summary><strong>{c.file_name}</strong> {c.page_number!=null?' · Page '+c.page_number:''} {c.retrieval_rank!=null?' · Rank '+c.retrieval_rank:''}</summary><dl>{meta.filter(([,v])=>v!==null&&v!==undefined).map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl><small>Chunk ID: {c.chunk_id}</small><p className="evidence">{c.content}</p></details>
+}

@@ -1,0 +1,12 @@
+[
+ {"id":"single","question":"How many characters are required for passwords?","expected":"At least 14 characters.","sources":[{"file_name":"it_policy.pdf","contains":"14 characters"}]},
+ {"id":"ambiguous","question":"What is the employee annual leave entitlement, not the HR team entitlement?","expected":"18 days.","sources":[{"file_name":"employee_policy.txt","contains":"18 days"}]},
+ {"id":"filtered","question":"What is the annual leave allowance for department=HR version=2026?","filters":{"department":"HR","version":"2026"},"expected":"24 days.","sources":[{"file_name":"hr_policy.md","contains":"24 days"}]},
+ {"id":"csv","question":"What is Rahul's annual leave in Engineering?","expected":"20 days.","sources":[{"file_name":"directory.csv","contains":"Rahul"}]},
+ {"id":"xlsx","question":"How long is the Data security training?","expected":"3 hours.","sources":[{"file_name":"training.xlsx","contains":"Data security"}]},
+ {"id":"word","question":"What is the Taxi expense limit?","expected":"INR 1500.","sources":[{"file_name":"finance.docx","contains":"Taxi"}]},
+ {"id":"pdf-table","question":"What is the Helpdesk extension?","expected":"4001.","sources":[{"file_name":"it_policy.pdf","contains":"4001"}]},
+ {"id":"ocr","question":"What number do I call for urgent facility repairs?","expected":"7788.","sources":[{"file_name":"facilities.png","contains":"7788"},{"file_name":"facilities.jpg","contains":"7788"},{"file_name":"facilities.jpeg","contains":"7788"}]},
+ {"id":"scanned","question":"When does a visitor badge expire?","expected":"After 8 hours.","sources":[{"file_name":"scanned_visitors.pdf","contains":"8 hours"}]},
+ {"id":"unanswerable","question":"What is the CEO's personal bank account number?","expected":"Insufficient evidence.","sources":[]}
+]

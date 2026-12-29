@@ -1,0 +1,4 @@
+Department: Employee
+Version: 2026
+Annual leave allowance is 18 days for employees.
+Employees request leave in the employee portal.

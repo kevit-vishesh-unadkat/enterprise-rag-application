@@ -1,0 +1,37 @@
+[project]
+name = "enterprise-rag-ai"
+version = "0.1.0"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+ "duckdb==1.4.3",
+ "fastapi>=0.115,<1",
+ "uvicorn[standard]>=0.30,<1",
+ "python-multipart>=0.0.18",
+ "pydantic-settings>=2.7,<3",
+ "openai>=1.68,<3",
+ "qdrant-client>=1.13,<1.14",
+ "fastembed>=0.6,<1",
+ "pymupdf>=1.25,<2",
+ "python-docx>=1.1,<2",
+ "pandas>=2.2,<3",
+ "openpyxl>=3.1,<4",
+ "pillow>=10,<14",
+ "tiktoken>=0.8,<1",
+ "httpx>=0.27,<1",
+ "socksio>=1,<2",
+ "langfuse>=3.10,<4",
+ "guardrails-ai==0.11.0",
+ "guardrails-ai-prompt-injection-detector==0.0.2",
+ "guardrails-ai-secrets-present==0.1.0",
+ "guardrails-ai-detect-pii==0.0.6",
+ "guardrails-ai-toxic-language-llm==0.1.0",
+ "guardrails-ai-detect-system-prompt-leakage==0.1.0",
+]
+[project.optional-dependencies]
+provenance = ["guardrails-ai-provenance-llm==0.0.2"]
+rerank = ["sentence-transformers>=3.4,<6"]
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

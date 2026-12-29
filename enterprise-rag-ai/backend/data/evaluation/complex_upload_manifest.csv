@@ -1,0 +1,14 @@
+file_name,department,version,category,notes
+HR_operations_manual_2026.pdf,HR,2026,Policy,Current HR scope
+HR_operations_manual_2025_ARCHIVED.pdf,HR,2025,Policy,Archived; keep for historical questions
+Employee_services_guide_2026.pdf,Employee Services,2026,Policy,Non-HR employees
+Finance_travel_standard_2026.pdf,Finance,2026,Policy,Current travel
+Finance_travel_standard_2025_ARCHIVED.pdf,Finance,2025,Policy,Archived travel
+scanned_remote_exception_memos_2026.pdf,HR,2026,Exception,Scanned PDF; manual metadata recommended
+employee_registry_2026.csv,,2026,Registry,Mixed departments in individual rows; leave document department blank
+expense_claims_2026.csv,,,Claims,Mixed employees and policy versions; leave document department/version blank
+exception_register_2026.json,,2026,Exception,Mixed departments; leave document department blank
+service_desk_escalation_workflow.png,HR,2026,Workflow,Manual metadata recommended
+access_control_matrix.png,IT,2026,Matrix,Manual metadata recommended
+quarterly_ticket_chart.png,HR,2026,Chart,Manual metadata; graphical values not reliably recoverable through OCR
+asset_inventory_scan.jpg,IT,2026,Inventory,Manual metadata recommended

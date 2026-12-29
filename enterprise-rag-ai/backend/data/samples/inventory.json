@@ -1,0 +1,12 @@
+[
+  {
+    "asset": "LAP-402",
+    "department": "IT",
+    "warranty": "36 months"
+  },
+  {
+    "asset": "PRN-111",
+    "department": "Facilities",
+    "warranty": "12 months"
+  }
+]

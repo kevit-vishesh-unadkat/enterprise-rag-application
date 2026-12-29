@@ -1,0 +1,44 @@
+[
+  {
+    "exception_id": "EX-HR-1047",
+    "department": "HR",
+    "site": "RJK",
+    "status": "Approved",
+    "effective_from": "2026-10-01",
+    "effective_to": "2026-10-31",
+    "population": "Confirmed full-time HR employees assigned to RJK",
+    "subject": "Remote working",
+    "memo": "See sealed scanned memo EX-HR-1047 for numeric limit."
+  },
+  {
+    "exception_id": "EX-HR-1048",
+    "department": "HR",
+    "site": "AMD",
+    "status": "Rejected",
+    "effective_from": "2026-10-01",
+    "effective_to": "2026-10-31",
+    "requested_remote_days": 12,
+    "subject": "Remote working"
+  },
+  {
+    "exception_id": "EX-HR-1049",
+    "department": "HR",
+    "site": "RJK",
+    "status": "Draft",
+    "effective_from": "2026-11-01",
+    "effective_to": "2026-11-30",
+    "requested_remote_days": 14,
+    "subject": "Remote working"
+  },
+  {
+    "exception_id": "EX-FIN-2011",
+    "department": "Finance",
+    "site": "PUN",
+    "status": "Approved",
+    "effective_from": "2026-10-10",
+    "effective_to": "2026-10-12",
+    "subject": "Hotel accommodation",
+    "max_hotel_inr": 6200,
+    "population": "Project ORBIT business travelers"
+  }
+]
